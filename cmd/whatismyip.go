@@ -117,12 +117,15 @@ func setupHTTPServers(ctx context.Context, handler http.Handler, cfg setting.Set
 	}
 
 	if cfg.TLSAddress != "" {
-		tlsServer := server.NewTLSServer(ctx, handler, cfg.TLSAddress, cfg.TLSCrtPath, cfg.TLSKeyPath, timeouts)
+		tlsServer := server.NewTLSServer(ctx, handler, server.TLSOptions{
+			Address:     cfg.TLSAddress,
+			CertPath:    cfg.TLSCrtPath,
+			KeyPath:     cfg.TLSKeyPath,
+			Timeouts:    timeouts,
+			EnableHTTP3: cfg.EnableHTTP3,
+			RequirePQC:  cfg.RequirePQC,
+		})
 		servers = append(servers, tlsServer)
-		if cfg.EnableHTTP3 {
-			quicServer := server.NewQuicServer(ctx, tlsServer, cfg.TLSAddress, cfg.TLSCrtPath, cfg.TLSKeyPath)
-			servers = append(servers, quicServer)
-		}
 	}
 
 	return servers

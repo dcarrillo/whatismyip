@@ -41,6 +41,7 @@ type Settings struct {
 	TrustedPortHeader   string
 	EnableSecureHeaders bool
 	EnableHTTP3         bool
+	RequirePQC          bool
 	DisableTCPScan      bool
 	Server              serverSettings
 	Resolver            resolver
@@ -84,6 +85,12 @@ func Setup(args []string) (cfg Settings, output string, err error) {
 	)
 	flags.StringVar(&cfg.TLSCrtPath, "tls-crt", "", "When using TLS, path to certificate file")
 	flags.StringVar(&cfg.TLSKeyPath, "tls-key", "", "When using TLS, path to private key file")
+	flags.BoolVar(
+		&cfg.RequirePQC,
+		"require-pqc",
+		false,
+		"Require TLS 1.3 and hybrid post-quantum key exchange on native HTTPS and HTTP/3 (requires -tls-bind)",
+	)
 	flags.StringVar(
 		&cfg.PrometheusAddress,
 		"metrics-bind",
@@ -145,6 +152,10 @@ func Setup(args []string) (cfg Settings, output string, err error) {
 
 	if cfg.EnableHTTP3 && cfg.TLSAddress == "" {
 		return cfg, "", errors.New("in order to use HTTP3, the -tls-bind is mandatory")
+	}
+
+	if cfg.RequirePQC && cfg.TLSAddress == "" {
+		return cfg, "", errors.New("the -tls-bind flag is mandatory when -require-pqc is set")
 	}
 
 	if cfg.TemplatePath != "" {
