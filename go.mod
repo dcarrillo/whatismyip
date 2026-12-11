@@ -1,6 +1,6 @@
 module github.com/dcarrillo/whatismyip
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/gin-contrib/secure v1.1.5

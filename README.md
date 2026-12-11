@@ -120,7 +120,7 @@ curl $(cat /proc/sys/kernel/random/uuid).dns.ifconfig.es
 
 ## Build
 
-Golang >= 1.27 is required.
+Go 1.27.5 or later is required.
 
 `make build`
 
