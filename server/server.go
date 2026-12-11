@@ -30,10 +30,11 @@ func Setup(servers []Server, geoSvc *service.Geo) *Manager {
 }
 
 func (m *Manager) Run() {
-	m.start()
-
 	signalChan := make(chan os.Signal, 1)
 	signal.Notify(signalChan, syscall.SIGHUP, syscall.SIGINT, syscall.SIGTERM)
+	defer signal.Stop(signalChan)
+
+	m.start()
 	for {
 		s := <-signalChan
 

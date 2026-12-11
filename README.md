@@ -11,6 +11,7 @@
 - [DNS discovery](#dns-discovery)
 - [Build](#build)
 - [Usage](#usage)
+- [TLS key exchange](#tls-key-exchange)
 - [Examples](#examples)
   - [Run a default TCP server](#run-a-default-tcp-server)
   - [Run a default TCP server with geo information enabled](#run-a-default-tcp-server-with-geo-information-enabled)
@@ -120,7 +121,7 @@ curl $(cat /proc/sys/kernel/random/uuid).dns.ifconfig.es
 
 ## Build
 
-Golang >= 1.27 is required.
+Go 1.27.5 or later is required.
 
 `make build`
 
@@ -142,6 +143,8 @@ Usage of whatismyip:
     Path to GeoIP2 city database. Enables geo information (--geoip2-asn becomes mandatory)
   -metrics-bind string
     Listening address for Prometheus metrics endpoint (see https://pkg.go.dev/net?#Listen). It enables the metrics available at the given address/port via the /metrics endpoint.
+  -require-pqc
+    Require TLS 1.3 and hybrid post-quantum key exchange on native HTTPS and HTTP/3 (requires -tls-bind)
   -resolver string
     Path to the resolver configuration. It actually enables the resolver for DNS client discovery.
   -template string
@@ -159,6 +162,27 @@ Usage of whatismyip:
   -version
     Output version information and exit
 ```
+
+## TLS key exchange
+
+Native HTTPS and HTTP/3 use Go’s default key exchange groups. Compatible TLS 1.3
+clients can negotiate a hybrid post-quantum group. Classical TLS 1.3 remains
+available, as does TLS 1.2 on TCP. TLS 1.2 does not support these hybrid groups.
+Check the release environment for [Go `GODEBUG` overrides](https://go.dev/doc/godebug)
+such as `tlsmlkem=0` or `tlssecpmlkem=0` that can disable default hybrid groups.
+
+A TLS-terminating CDN or reverse proxy selects its own groups. Verify the
+negotiated group on the client-to-edge and edge-to-origin connections separately
+when both hops use TLS.
+
+For deployments that control their clients, set `-require-pqc` to require TLS 1.3
+and allow only `X25519MLKEM768`, `SecP256r1MLKEM768`, and `SecP384r1MLKEM1024`.
+This also disables HTTP/3 early data. The flag is off by default and requires
+`-tls-bind`. It applies only to native HTTPS and HTTP/3 key exchange; it does not
+change certificate signatures, plaintext listeners, or the policy of a
+TLS-terminating edge. To serve only encrypted requests, disable the plaintext
+service listener with `-bind ""` and configure any edge accordingly. To roll
+back the strict policy, remove `-require-pqc` and restart the service.
 
 ## Examples
 

@@ -48,6 +48,9 @@ func TestParseMandatoryFlags(t *testing.T) {
 			},
 		},
 		{
+			[]string{"-require-pqc"},
+		},
+		{
 			[]string{
 				"-bind", ":8000", "-trusted-port-header", "port-header",
 			},
@@ -117,6 +120,22 @@ func TestParseFlags(t *testing.T) {
 				TLSAddress:  ":9000",
 				TLSCrtPath:  "/crt-path",
 				TLSKeyPath:  "/key-path",
+				Server: serverSettings{
+					ReadTimeout:  10 * time.Second,
+					WriteTimeout: 10 * time.Second,
+				},
+			},
+		},
+		{
+			[]string{
+				"-tls-bind", ":9000", "-tls-crt", "/crt-path", "-tls-key", "/key-path", "-require-pqc",
+			},
+			Settings{
+				BindAddress: ":8080",
+				TLSAddress:  ":9000",
+				TLSCrtPath:  "/crt-path",
+				TLSKeyPath:  "/key-path",
+				RequirePQC:  true,
 				Server: serverSettings{
 					ReadTimeout:  10 * time.Second,
 					WriteTimeout: 10 * time.Second,
